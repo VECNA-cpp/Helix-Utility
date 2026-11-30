@@ -14,7 +14,7 @@
 
   <br />
 
-  <img src="docs/screenshots/01-dashboard.png" alt="Helix Utility Dashboard" width="900" />
+  <img src="docs/screenshots/01-dashboard.png" alt="Helix Utility Dashboard" width="100%" />
 </div>
 
 ---
@@ -41,7 +41,7 @@ The unified **Dashboard** (shown above) gives you an instant overview of your ac
 Switch keymap layouts on the fly, toggle system-wide remapping with one click, and review every active mapping at a glance. All changes take effect immediately—no restart required.
 
 <div align="center">
-  <img src="docs/screenshots/02-keyboard-manager.png" alt="Keyboard Manager Page" width="880" />
+  <img src="docs/screenshots/02-keyboard-manager.png" alt="Keyboard Manager Page" width="100%" />
 </div>
 
 - **System-wide remapping** across regular keys, modifiers, function keys, numpad, navigation, and media keys.
@@ -54,7 +54,7 @@ Switch keymap layouts on the fly, toggle system-wide remapping with one click, a
 Click **Remap a key** or **Edit** on any layout to open **Remap Studio**. Click a source key, then click its target—or hit **Listen** to press physical keys directly on your keyboard.
 
 <div align="center">
-  <img src="docs/screenshots/03-remap-studio-visual.png" alt="Remap Studio Visual Keyboard View" width="880" />
+  <img src="docs/screenshots/03-remap-studio-visual.png" alt="Remap Studio Visual Keyboard View" width="100%" />
 </div>
 
 - **Signal trace arcs:** Hover any mapped chip or key to trace the exact `Source → Target` curve directly across the board.
@@ -67,7 +67,7 @@ Click **Remap a key** or **Edit** on any layout to open **Remap Studio**. Click 
 Prefer a straightforward table over a visual keyboard? Switch to **Simple** mode anytime in the top-right toggle to add, edit, or delete mappings row by row.
 
 <div align="center">
-  <img src="docs/screenshots/04-remap-studio-simple.png" alt="Remap Studio Simple List View" width="880" />
+  <img src="docs/screenshots/04-remap-studio-simple.png" alt="Remap Studio Simple List View" width="100%" />
 </div>
 
 - Click any key slot to open the compact searchable keyboard picker or press the physical key directly.
@@ -79,7 +79,7 @@ Prefer a straightforward table over a visual keyboard? Switch to **Simple** mode
 Maintain separate keymap profiles for gaming (such as ESDF → WASD), coding/Vim bindings, and everyday productivity—and share or back them up as portable `.json` files.
 
 <div align="center">
-  <img src="docs/screenshots/05-layout-manager.png" alt="Manage Layouts Dialog" width="760" />
+  <img src="docs/screenshots/05-layout-manager.png" alt="Manage Layouts Dialog" width="100%" />
 </div>
 
 - **One-click profile switching** (`Use` / `In use`) with live remap preview badges on every card.
@@ -91,7 +91,7 @@ Maintain separate keymap profiles for gaming (such as ESDF → WASD), coding/Vim
 Scroll smoothly through long documents, web pages, or code without touching a scroll wheel—ideal for laptops, broken scroll wheels, or relaxed one-handed browsing.
 
 <div align="center">
-  <img src="docs/screenshots/06-mouse-scroll.png" alt="Mouse Scroll Mode Page" width="880" />
+  <img src="docs/screenshots/06-mouse-scroll.png" alt="Mouse Scroll Mode Page" width="100%" />
 </div>
 
 - **Triple-click toggle:** Three quick in-place left clicks (within `500 ms`) toggle Scroll Mode on or off from anywhere.
