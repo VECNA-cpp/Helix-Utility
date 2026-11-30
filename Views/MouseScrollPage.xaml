@@ -1,0 +1,273 @@
+<Page x:Class="KeyRemap.Views.MouseScrollPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:local="clr-namespace:KeyRemap.Views"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+      Background="Transparent"
+      Title="Mouse Scroll Manager">
+
+    <Page.Resources>
+        <Style x:Key="StepBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="Background" Value="{DynamicResource HelixAccentSoftBrush}" />
+        </Style>
+        <Style x:Key="StepNumberStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemAccentColorPrimaryBrush}" />
+        </Style>
+        <Style x:Key="StepTextStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </Page.Resources>
+
+    <Border Background="Transparent" Padding="32,28,32,32">
+        <StackPanel>
+
+            <!-- Header -->
+            <TextBlock Text="Mouse Scroll" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Scroll any window by holding a mouse button, no wheel required."
+                       Style="{StaticResource PageSubtitleStyle}" />
+
+            <!-- Hero: live state + main controls -->
+            <Border Style="{StaticResource HelixCardStyle}" Margin="0,24,0,0" Padding="14" CornerRadius="16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: contextual copy + toggles -->
+                    <StackPanel Grid.Column="0" Margin="14,10,28,6" VerticalAlignment="Center">
+
+                        <TextBlock Text="SCROLL MODE" FontSize="11" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsScrollModeActive}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource HelixRedBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock FontFamily="Segoe UI Variable Display" FontSize="26" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" Margin="0,8,0,0"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Turned off" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMouseScrollEnabled}" Value="True">
+                                            <Setter Property="Text" Value="Triple-click to begin" />
+                                        </DataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsMouseScrollEnabled}" Value="True" />
+                                                <Condition Binding="{Binding IsScrollModeActive}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Text" Value="Hold a button to scroll" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" MinHeight="40"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Enable the utility below to scroll by holding the left or right mouse button." />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMouseScrollEnabled}" Value="True">
+                                            <Setter Property="Text" Value="Triple-click the left button anywhere, or use the switch below, to switch Scroll Mode on." />
+                                        </DataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsMouseScrollEnabled}" Value="True" />
+                                                <Condition Binding="{Binding IsScrollModeActive}" Value="True" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Text" Value="Left button scrolls up, right button scrolls down. Your cursor turns red while this is on. Triple-click again to stop." />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <Rectangle Height="1" Margin="0,20,0,0" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                        <Grid Margin="0,14,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Enable Mouse Scroll Utility" Style="{StaticResource CardTitleStyle}" FontSize="14" />
+                                <TextBlock Text="Runs the background service." Style="{StaticResource CardDescriptionStyle}" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding IsMouseScrollEnabled, Mode=TwoWay}" />
+                        </Grid>
+
+                        <Rectangle Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Activate Scroll Mode" Style="{StaticResource CardTitleStyle}" FontSize="14" />
+                                <TextBlock Text="Same as triple-clicking." Style="{StaticResource CardDescriptionStyle}" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsEnabled="{Binding IsMouseScrollEnabled}" IsChecked="{Binding IsScrollModeActive, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Right: live illustration -->
+                    <local:ScrollModeVisual Grid.Column="1" IsActive="{Binding IsScrollModeActive}" VerticalAlignment="Center">
+                        <local:ScrollModeVisual.Style>
+                            <Style TargetType="local:ScrollModeVisual">
+                                <Setter Property="Opacity" Value="0.5" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseScrollEnabled}" Value="True">
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:ScrollModeVisual.Style>
+                    </local:ScrollModeVisual>
+                </Grid>
+            </Border>
+
+            <!-- How to use -->
+            <TextBlock Text="How it works" Style="{StaticResource SectionTitleStyle}" Margin="2,28,0,12" />
+            <Border Style="{StaticResource HelixCardStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource StepBadgeStyle}" HorizontalAlignment="Left"><TextBlock Text="1" Style="{StaticResource StepNumberStyle}" /></Border>
+                        <TextBlock Grid.Column="1" Style="{StaticResource StepTextStyle}">
+                            <Run Text="Triple-click" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" /><Run Text=" the left mouse button (3 clicks within 500 ms) to turn Scroll Mode on or off." />
+                        </TextBlock>
+                    </Grid>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource StepBadgeStyle}" HorizontalAlignment="Left"><TextBlock Text="2" Style="{StaticResource StepNumberStyle}" /></Border>
+                        <TextBlock Grid.Column="1" Style="{StaticResource StepTextStyle}">
+                            <Run Text="Hold the left button" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" /><Run Text=" to scroll up." />
+                        </TextBlock>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource StepBadgeStyle}" HorizontalAlignment="Left"><TextBlock Text="3" Style="{StaticResource StepNumberStyle}" /></Border>
+                        <TextBlock Grid.Column="1" Style="{StaticResource StepTextStyle}">
+                            <Run Text="Hold the right button" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" /><Run Text=" to scroll down." />
+                        </TextBlock>
+                    </Grid>
+
+                    <Border Margin="0,18,0,0" Padding="14,11" CornerRadius="8"
+                            Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:SymbolIcon Symbol="Info24" FontSize="16" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="1" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       Text="Quick clicks, double-clicks, right-click menus, and dragging (moving windows or selecting text) all continue to work normally." />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Settings -->
+            <StackPanel Margin="0,28,0,0">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Opacity" Value="0.4" />
+                        <Setter Property="IsEnabled" Value="False" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMouseScrollEnabled}" Value="True">
+                                <Setter Property="Opacity" Value="1" />
+                                <Setter Property="IsEnabled" Value="True" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Tuning" Style="{StaticResource SectionTitleStyle}" Margin="2,0,0,12" />
+
+                <!-- Hold delay -->
+                <Border Style="{StaticResource HelixCardStyle}" Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Activation hold delay" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="How long a button must be held before scrolling begins." Style="{StaticResource CardDescriptionStyle}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource ValuePillStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding MouseHoldDelayMs}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text=" ms" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Slider Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0" Minimum="100" Maximum="1000" TickFrequency="50" IsSnapToTickEnabled="True" Value="{Binding MouseHoldDelayMs, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <!-- Scroll interval -->
+                <Border Style="{StaticResource HelixCardStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="Scroll speed (interval)" Style="{StaticResource CardTitleStyle}" />
+                            <TextBlock Text="Delay between simulated scroll ticks. Lower values scroll faster." Style="{StaticResource CardDescriptionStyle}" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource ValuePillStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding MouseScrollIntervalMs}" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text=" ms" FontSize="13" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Slider Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0" Minimum="20" Maximum="300" TickFrequency="10" IsSnapToTickEnabled="True" Value="{Binding MouseScrollIntervalMs, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Page>

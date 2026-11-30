@@ -1,0 +1,20 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userprefs
+
+# Logs & temporary files
+crash.log
+*.log
+*.tmp
+*.bak
+*.cache
+.DS_Store
+Thumbs.db
+
+# Local personal presets & unbundled source media
+1-Comp.json
+Image_Assets/

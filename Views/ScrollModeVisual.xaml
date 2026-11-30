@@ -1,0 +1,75 @@
+<UserControl x:Class="KeyRemap.Views.ScrollModeVisual"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="240" Height="280" SnapsToDevicePixels="True">
+
+    <!-- Dark "stage" holding a line-art mouse. Lights up in brand crimson while Scroll Mode is on. -->
+    <Border CornerRadius="14" ClipToBounds="True"
+            Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+        <Grid>
+
+            <!-- Ambient glow (active only, cached once) -->
+            <Ellipse x:Name="Glow" Width="250" Height="250" Opacity="0" IsHitTestVisible="False"
+                     CacheMode="BitmapCache">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#38F0384F" Offset="0" />
+                        <GradientStop Color="#00F0384F" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+
+            <!-- Scroll direction chevrons (animated while active, cached once on GPU) -->
+            <Path x:Name="ChevUp" Data="M0,9 L9,0 L18,9" Stroke="{StaticResource HelixRedBrush}" StrokeThickness="2.5"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,0" Opacity="0"
+                  RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache" />
+            <Path x:Name="ChevDown" Data="M0,0 L9,9 L18,0" Stroke="{StaticResource HelixRedBrush}" StrokeThickness="2.5"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" Opacity="0"
+                  RenderTransformOrigin="0.5,0.5" CacheMode="BitmapCache" />
+
+            <!-- Mouse -->
+            <Grid Width="104" Height="168" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                <!-- Neutral line art (cached once) -->
+                <Grid CacheMode="BitmapCache">
+                    <Border CornerRadius="52" BorderThickness="1.5"
+                            BorderBrush="{DynamicResource TextFillColorTertiaryBrush}" Opacity="0.55" />
+                    <Grid Opacity="0.4">
+                        <Rectangle Height="1.5" VerticalAlignment="Top" Margin="2,66,2,0" Fill="{DynamicResource TextFillColorTertiaryBrush}" />
+                        <Rectangle Width="1.5" Height="66" VerticalAlignment="Top" HorizontalAlignment="Center" Fill="{DynamicResource TextFillColorTertiaryBrush}" />
+                    </Grid>
+                </Grid>
+
+                <!-- Crimson line art (active only, glow cached once on GPU) -->
+                <Border x:Name="ActiveLayer" Margin="-24" Padding="24" Opacity="0" IsHitTestVisible="False"
+                        CacheMode="BitmapCache">
+                    <Grid>
+                        <Border CornerRadius="52" BorderThickness="1.5" BorderBrush="{StaticResource HelixRedBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#F0384F" BlurRadius="18" ShadowDepth="0" Opacity="0.75" />
+                            </Border.Effect>
+                        </Border>
+                        <Rectangle Height="1.5" VerticalAlignment="Top" Margin="2,66,2,0" Fill="{StaticResource HelixRedBrush}" />
+                        <Rectangle Width="1.5" Height="66" VerticalAlignment="Top" HorizontalAlignment="Center" Fill="{StaticResource HelixRedBrush}" />
+                    </Grid>
+                </Border>
+
+                <!-- Scroll wheel -->
+                <Grid x:Name="WheelHost" Width="10" Height="26" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,20,0,0">
+                    <Border CornerRadius="5" Background="{DynamicResource TextFillColorTertiaryBrush}" Opacity="0.7" />
+                    <Border x:Name="WheelRed" Margin="-14" Padding="14" Opacity="0" IsHitTestVisible="False"
+                            CacheMode="BitmapCache">
+                        <Border CornerRadius="5" Background="{StaticResource HelixRedBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#F0384F" BlurRadius="10" ShadowDepth="0" Opacity="0.9" />
+                            </Border.Effect>
+                        </Border>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

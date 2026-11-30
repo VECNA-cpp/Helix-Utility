@@ -1,0 +1,325 @@
+<Page x:Class="KeyRemap.Views.KeyboardManagerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:local="clr-namespace:KeyRemap.Views"
+      Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+      Background="Transparent"
+      Title="Keyboard Manager">
+
+    <Page.Resources>
+        <!-- Remap row card with a soft crimson edge on hover -->
+        <Style x:Key="RemapRowStyle" TargetType="Border" BasedOn="{StaticResource HelixCardStyle}">
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#66F0384F" />
+                    <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Layout Settings Gear button: matches ComboBox height + gentle gear spin & crimson edge on hover -->
+        <Style x:Key="LayoutGearButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="GearBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ui:SymbolIcon Symbol="Settings20" FontSize="17"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           RenderTransformOrigin="0.5,0.5">
+                                <ui:SymbolIcon.RenderTransform>
+                                    <RotateTransform x:Name="GearRotate" Angle="0" />
+                                </ui:SymbolIcon.RenderTransform>
+                            </ui:SymbolIcon>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="GearBorder" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                <Setter TargetName="GearBorder" Property="BorderBrush" Value="#77F0384F" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="GearRotate" Storyboard.TargetProperty="Angle"
+                                                             To="45" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="GearRotate" Storyboard.TargetProperty="Angle"
+                                                             To="0" Duration="0:0:0.22">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <CubicEase EasingMode="EaseOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="GearBorder" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                                <Setter TargetName="GearBorder" Property="BorderBrush" Value="{StaticResource HelixRedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Border Background="Transparent" Padding="32,28,32,24">
+        <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Page header -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Keyboard Manager" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Remap keys and build layouts that follow you across every app."
+                       Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <!-- Hero: live preview + main controls -->
+        <Border Grid.Row="1" Style="{StaticResource HelixCardStyle}" Margin="0,24,0,0" Padding="14" CornerRadius="16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: contextual copy + controls -->
+                <StackPanel Grid.Column="0" Margin="14,10,28,6" VerticalAlignment="Center">
+
+                    <TextBlock Text="KEY REMAPPING" FontSize="11" FontWeight="SemiBold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource HelixRedBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock FontFamily="Segoe UI Variable Display" FontSize="26" FontWeight="SemiBold"
+                               TextWrapping="Wrap" Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="Turned off" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                                        <Setter Property="Text" Value="Your remaps are live" />
+                                    </DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsKeyboardManagerEnabled}" Value="True" />
+                                            <Condition Binding="{Binding Remaps.Count}" Value="0" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Text" Value="Ready for your first remap" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <TextBlock FontSize="13" TextWrapping="Wrap" LineHeight="20" Margin="0,8,0,0" MinHeight="40"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="Turn on Keyboard Manager to apply your remaps system-wide." />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                                        <Setter Property="Text" Value="{Binding CurrentLayout.Name, StringFormat='The “{0}” layout is applied across every app, instantly.'}" />
+                                    </DataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsKeyboardManagerEnabled}" Value="True" />
+                                            <Condition Binding="{Binding Remaps.Count}" Value="0" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Text" Value="Press “Remap a key” below to reassign any key to another. It takes effect right away." />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Rectangle Height="1" Margin="0,20,0,0" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid Margin="0,14,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Enable Keyboard Manager" Style="{StaticResource CardTitleStyle}" FontSize="14" />
+                            <TextBlock Text="Applies your remapped keys system-wide." Style="{StaticResource CardDescriptionStyle}" />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1" VerticalAlignment="Center" IsChecked="{Binding IsKeyboardManagerEnabled, Mode=TwoWay}" />
+                    </Grid>
+
+                    <Rectangle Height="1" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Layout" Style="{StaticResource CardTitleStyle}" FontSize="14" />
+                            <TextBlock Text="Switch between saved sets of remaps." Style="{StaticResource CardDescriptionStyle}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Layouts}" SelectedItem="{Binding CurrentLayout, Mode=TwoWay}"
+                                  DisplayMemberPath="Name" MinWidth="150" VerticalAlignment="Center" Margin="12,0,8,0" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource LayoutGearButtonStyle}"
+                                VerticalAlignment="Center"
+                                ToolTip="Manage layouts"
+                                Click="LayoutSettings_Click" />
+                    </Grid>
+                </StackPanel>
+
+                <!-- Right: live illustration -->
+                <local:KeyRemapVisual Grid.Column="1" IsActive="{Binding IsKeyboardManagerEnabled}" VerticalAlignment="Center">
+                    <local:KeyRemapVisual.Style>
+                        <Style TargetType="local:KeyRemapVisual">
+                            <Setter Property="Opacity" Value="0.5" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                                    <Setter Property="Opacity" Value="1" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </local:KeyRemapVisual.Style>
+                </local:KeyRemapVisual>
+            </Grid>
+        </Border>
+
+        <!-- Section header and action -->
+        <Grid Grid.Row="2" Margin="0,28,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Opacity" Value="0.4" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                                <Setter Property="Opacity" Value="1" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="Remapped keys" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" Margin="2,0,10,0" />
+                <Border Style="{StaticResource ValuePillStyle}" Padding="8,2">
+                    <TextBlock Text="{Binding Remaps.Count, FallbackValue=0}" FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </Border>
+            </StackPanel>
+
+            <ui:Button Grid.Column="2" Icon="{ui:SymbolIcon Add24}" Content="Remap a key" Appearance="Primary" Click="RemapKey_Click" />
+        </Grid>
+
+        <!-- Remaps list: two-column grid of keycap cards -->
+        <Border Grid.Row="3" Background="Transparent">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Setter Property="IsEnabled" Value="False" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                            <Setter Property="IsEnabled" Value="True" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <ItemsControl ItemsSource="{Binding Remaps}" VerticalAlignment="Top">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource RemapRowStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Style="{StaticResource KeyCapStyle}">
+                                    <TextBlock Text="{Binding SourceKeyDisplay}" Style="{StaticResource KeyCapTextStyle}" TextTrimming="CharacterEllipsis" />
+                                </Border>
+
+                                <ui:SymbolIcon Grid.Column="1" Symbol="ArrowRight24" Margin="14,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+
+                                <Border Grid.Column="2" Style="{StaticResource KeyCapStyle}" BorderBrush="#99F0384F">
+                                    <TextBlock Text="{Binding TargetKeyDisplay}" Style="{StaticResource KeyCapTextStyle}" TextTrimming="CharacterEllipsis" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Border>
+
+        <!-- Empty state -->
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    Margin="0,0,0,24" IsHitTestVisible="False">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Setter Property="Opacity" Value="0.4" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Remaps.Count}" Value="0">
+                            <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsKeyboardManagerEnabled}" Value="True">
+                            <Setter Property="Opacity" Value="1" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <TextBlock Text="No remapped keys yet" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="Remaps you add will appear here as keycaps." FontSize="12.5" HorizontalAlignment="Center" Margin="0,4,0,0"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+        </Grid>
+    </Border>
+</Page>

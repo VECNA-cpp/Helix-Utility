@@ -1,0 +1,386 @@
+<UserControl x:Class="KeyRemap.Views.CompactKeyPickerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True"
+             Visibility="Collapsed">
+
+    <UserControl.Resources>
+        <!-- Compact anodized segmented toggle (matches RemapDialog header switch) -->
+        <Style x:Key="PickerSegmentStyle" TargetType="RadioButton">
+            <Setter Property="MinWidth" Value="70" />
+            <Setter Property="Height" Value="25" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="SegmentBg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5.5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SegmentBg" Property="Background" Value="#14FFFFFF" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SegmentBg" Property="Background" Value="#2D2D34" />
+                                <Setter TargetName="SegmentBg" Property="BorderBrush" Value="#2EFFFFFF" />
+                                <Setter Property="Foreground" Value="#FFF4F6FA" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Minimal close icon button -->
+        <Style x:Key="PickerCloseButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CloseBg"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseBg" Property="Background" Value="#1CFFFFFF" />
+                                <Setter TargetName="CloseBg" Property="BorderBrush" Value="#24FFFFFF" />
+                                <Setter Property="Foreground" Value="#FFFFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CloseBg" Property="Background" Value="#12FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- CNC anodized chassis & switch-plate palette (same hardware DNA as VisualKeyboardControl) -->
+        <LinearGradientBrush x:Key="ChassisFillBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#1B1B20" Offset="0" />
+            <GradientStop Color="#141418" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="ChassisBorderBrush" Color="#2E2E36" />
+        <SolidColorBrush x:Key="ChassisTopHighlightBrush" Color="#3C3C47" />
+        <SolidColorBrush x:Key="ChassisSkirtBrush" Color="#0C0C0F" />
+
+        <SolidColorBrush x:Key="WellFillBrush" Color="#0D0D10" />
+        <SolidColorBrush x:Key="WellStrokeBrush" Color="#25252D" />
+        <SolidColorBrush x:Key="DividerGrooveBrush" Color="#272730" />
+        <SolidColorBrush x:Key="DividerHighlightBrush" Color="#101014" />
+        <SolidColorBrush x:Key="DeckLabelBrush" Color="#6F7482" />
+
+        <!-- Sculpted matte PBT keycap surfaces -->
+        <LinearGradientBrush x:Key="AlphaCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#2D2D34" Offset="0" />
+            <GradientStop Color="#24242A" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ModCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#232329" Offset="0" />
+            <GradientStop Color="#1C1C22" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ExtCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#212127" Offset="0" />
+            <GradientStop Color="#1A1A20" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="HoverCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#393944" Offset="0" />
+            <GradientStop Color="#2E2E38" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="CurrentCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#3E1D25" Offset="0" />
+            <GradientStop Color="#2C151C" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="SearchMatchCapBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#3C3D48" Offset="0" />
+            <GradientStop Color="#30313B" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="DisallowedCapBrush" Color="#1A1A1F" />
+
+        <!-- Keycap skirts & borders -->
+        <SolidColorBrush x:Key="SkirtDefaultBrush" Color="#151519" />
+        <SolidColorBrush x:Key="SkirtCurrentBrush" Color="#561724" />
+        <SolidColorBrush x:Key="SkirtSearchBrush" Color="#202129" />
+
+        <SolidColorBrush x:Key="BorderAlphaBrush" Color="#3D3D47" />
+        <SolidColorBrush x:Key="BorderModBrush" Color="#33333C" />
+        <SolidColorBrush x:Key="BorderHoverBrush" Color="#747888" />
+        <SolidColorBrush x:Key="BorderCurrentBrush" Color="#F0384F" />
+        <SolidColorBrush x:Key="BorderCurrentHaloBrush" Color="#4AF0384F" />
+        <SolidColorBrush x:Key="BorderSearchMatchBrush" Color="#E6EFF8" />
+        <SolidColorBrush x:Key="BorderSearchTopHaloBrush" Color="#40FFFFFF" />
+        <SolidColorBrush x:Key="BorderDisallowedBrush" Color="#292931" />
+
+        <SolidColorBrush x:Key="TopRimAlphaBrush" Color="#484854" />
+        <SolidColorBrush x:Key="TopRimModBrush" Color="#3B3B46" />
+        <SolidColorBrush x:Key="TopRimHoverBrush" Color="#646878" />
+        <SolidColorBrush x:Key="TopRimCurrentBrush" Color="#99F0384F" />
+        <SolidColorBrush x:Key="TopRimSearchBrush" Color="#72FFFFFF" />
+        <SolidColorBrush x:Key="TopRimDisallowedBrush" Color="#26262E" />
+
+        <!-- Legends & markings -->
+        <SolidColorBrush x:Key="LegendPrimaryBrush" Color="#EAEFF5" />
+        <SolidColorBrush x:Key="LegendSecondaryBrush" Color="#B8BECA" />
+        <SolidColorBrush x:Key="LegendSpaceBrush" Color="#727785" />
+        <SolidColorBrush x:Key="LegendWhiteBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="LegendDisallowedBrush" Color="#6F7482" />
+        <SolidColorBrush x:Key="CrimsonBrush" Color="#F0384F" />
+        <SolidColorBrush x:Key="HomingBarBrush" Color="#5E6370" />
+
+        <!-- Zero-chrome keycap button host -->
+        <Style x:Key="PickerKeyCapButtonStyle" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Full-overlay dark scrim; clicking outside the card cancels cleanly -->
+        <Border x:Name="ScrimBackdrop"
+                Background="#A8000000"
+                MouseLeftButtonDown="ScrimBackdrop_MouseLeftButtonDown" />
+
+        <!-- Centered CNC-machined compact keyboard picker card -->
+        <Border x:Name="PickerCard"
+                MaxWidth="820"
+                Margin="24"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                CornerRadius="14"
+                Background="{DynamicResource SolidBackgroundFillColorSecondaryBrush}"
+                BorderBrush="#22FFFFFF"
+                BorderThickness="1"
+                Focusable="True"
+                FocusVisualStyle="{x:Null}">
+            <Border.Effect>
+                <DropShadowEffect Color="#000000" BlurRadius="36" ShadowDepth="10" Direction="270" Opacity="0.68" />
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Compact Header Bar -->
+                <Border Grid.Row="0"
+                        Background="#1A1A1F"
+                        BorderBrush="#16FFFFFF"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="13,13,0,0"
+                        Padding="18,12,14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock x:Name="PickerTitleText"
+                                       Text="Select source key"
+                                       FontFamily="Segoe UI Variable Display"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock x:Name="PickerSubtitleText"
+                                       Text="Click a key on the keyboard or press it on your real keyboard."
+                                       FontSize="12"
+                                       Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <!-- Compact Standard | All Keys toggle -->
+                            <Border Background="#131317"
+                                    BorderBrush="#1EFFFFFF"
+                                    BorderThickness="1"
+                                    CornerRadius="7.5"
+                                    Padding="2.5"
+                                    Height="32"
+                                    VerticalAlignment="Center"
+                                    ToolTip="Standard shows ANSI TKL keys. All Keys reveals Numpad, F13–F24, Audio, Media, and Browser keys.">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="StandardToggle"
+                                                 GroupName="CompactPickerDeckMode"
+                                                 Content="Standard"
+                                                 IsChecked="True"
+                                                 Style="{StaticResource PickerSegmentStyle}"
+                                                 Checked="StandardToggle_Checked" />
+                                    <RadioButton x:Name="AllKeysToggle"
+                                                 GroupName="CompactPickerDeckMode"
+                                                 Content="All Keys"
+                                                 Margin="2,0,0,0"
+                                                 Style="{StaticResource PickerSegmentStyle}"
+                                                 Checked="AllKeysToggle_Checked" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Live Search Filter Box -->
+                            <ui:TextBox x:Name="SearchBox"
+                                        Width="156"
+                                        Height="32"
+                                        Margin="8,0,8,0"
+                                        FontSize="12"
+                                        PlaceholderText="Search key..."
+                                        ClearButtonEnabled="True"
+                                        VerticalAlignment="Center"
+                                        TextChanged="SearchBox_TextChanged"
+                                        PreviewKeyDown="SearchBox_PreviewKeyDown" />
+
+                            <!-- Dismiss button -->
+                            <Button x:Name="ClosePickerButton"
+                                    Style="{StaticResource PickerCloseButtonStyle}"
+                                    ToolTip="Cancel (Esc)"
+                                    Click="ClosePickerButton_Click">
+                                <ui:SymbolIcon Symbol="Dismiss20" FontSize="14" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Compact Physical Keyboard Stage -->
+                <Border Grid.Row="1"
+                        Background="#121215"
+                        Padding="14,12,14,12">
+                    <Viewbox x:Name="BoardViewbox"
+                             Stretch="Uniform"
+                             StretchDirection="Both"
+                             MaxHeight="270"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center">
+                        <Grid x:Name="BoardStage" ClipToBounds="False">
+                            <!-- CNC-machined anodized outer chassis -->
+                            <Border CornerRadius="13"
+                                    Background="{StaticResource ChassisSkirtBrush}"
+                                    BorderBrush="{StaticResource ChassisBorderBrush}"
+                                    BorderThickness="1"
+                                    IsHitTestVisible="False">
+                                <Border Margin="0,0,0,2.5"
+                                        CornerRadius="12"
+                                        Background="{StaticResource ChassisFillBrush}"
+                                        BorderBrush="{StaticResource ChassisTopHighlightBrush}"
+                                        BorderThickness="0,1,0,0" />
+                            </Border>
+
+                            <!-- Recessed switch-plate wells, inverted-T arrow well & labels -->
+                            <Canvas x:Name="ChassisCanvas" IsHitTestVisible="False" />
+
+                            <!-- Sculpted physical keycap buttons -->
+                            <Canvas x:Name="KeysCanvas" />
+                        </Grid>
+                    </Viewbox>
+                </Border>
+
+                <!-- Precision Footer Preview & Status Bar -->
+                <Border Grid.Row="2"
+                        Background="#18181D"
+                        BorderBrush="#14FFFFFF"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,13,13"
+                        Padding="18,9,18,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Live hover preview / search status / disallowed hint -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <ui:SymbolIcon x:Name="FooterStatusIcon"
+                                           Symbol="Keyboard20"
+                                           FontSize="13.5"
+                                           Margin="0,0,7,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock x:Name="FooterPrefixText"
+                                       Text="Press any physical key to select immediately"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock x:Name="FooterHighlightText"
+                                       Text=""
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Margin="5,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Visibility="Collapsed"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="#FFEAEFF5" />
+                        </StackPanel>
+
+                        <!-- Right metadata: Current key indicator & Esc hint -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel x:Name="CurrentKeyLegendPanel"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center"
+                                        Visibility="Collapsed"
+                                        Margin="0,0,14,0">
+                                <Ellipse Width="6" Height="6"
+                                         Fill="{StaticResource CrimsonBrush}"
+                                         Margin="0,0,6,0"
+                                         VerticalAlignment="Center" />
+                                <TextBlock x:Name="CurrentKeyLegendText"
+                                           Text="Current: W"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Foreground="#FFAAB0BE" />
+                            </StackPanel>
+
+                            <TextBlock Text="Esc to cancel"
+                                       FontSize="11.5"
+                                       VerticalAlignment="Center"
+                                       Foreground="#FF6B707E" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
